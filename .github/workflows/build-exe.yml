@@ -1,0 +1,37 @@
+name: Build EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        shell: pwsh
+        run: Expand-Archive -Path *.zip -DestinationPath extracted -Force
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        shell: pwsh
+        working-directory: extracted/pc_ai_assistant
+        run: pip install -r requirements.txt
+
+      - name: Build EXE
+        shell: pwsh
+        working-directory: extracted/pc_ai_assistant
+        run: pyinstaller --onefile main.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: pc-ai-assistant-exe
+          path: extracted/pc_ai_assistant/dist/main.exe
